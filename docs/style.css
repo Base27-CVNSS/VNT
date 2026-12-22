@@ -21,6 +21,10 @@ h1{margin:19px 0;font-size:clamp(3.55rem,5.7vw,5rem);font-weight:650;letter-spac
 em{font:italic 1.08em/1.04 Georgia,"Times New Roman",serif;color:var(--green);letter-spacing:-.046em}
 p{color:var(--muted);max-width:53ch;font-size:1.065rem;line-height:1.63}
 .intro p{max-width:530px}
+.byline{margin-top:15px;font-size:.925rem;color:var(--muted)}
+.byline strong{color:var(--ink)}
+.byline span{margin:0 5px}
+.byline a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 figure{background:radial-gradient(#ccddd4 1px,transparent 1px) center/17px 17px;mask-image:linear-gradient(90deg,transparent,black 11%,black 92%,transparent);height:342px}
 figure svg{width:100%;height:100%;display:block;font:600 14px var(--mono)}
 .studio{scroll-margin-top:16px;background:white;border-radius:16px;border:1px solid #cfdcd6;overflow:hidden;box-shadow:0 14px 34px -21px #112e2a40,0 2px 4px #163e3010}

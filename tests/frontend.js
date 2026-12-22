@@ -6,7 +6,11 @@ const check=s=>v.parse(s), run=(s,x)=>v.run(check(s),x);
 const test=cv.selfTest();
 assert.ok(test.ok);
 const ref=read('reference'), alias=read('schema');
-assert.deepEqual(check(ref),check(alias));
+// Keep §8.4 verbatim in reference.vnts. The VNT example uses MIT for its sample metadata.
+const reference=check(ref);
+assert.equal(reference[1].fields.metadata.license,'Apache-2.0');
+reference[1].fields.metadata.license='MIT';
+assert.deepEqual(reference,check(alias));
 for(const [from,to] of [
  ['B: Ternary','A: Ternary'], ['Tensor<f16, [M, N]>','void'],['group=64','group=16'],
  ['ceil(K/64)','ceil(K/32)'], ['"VNT1"','"VNT2"'], ['sha256-per-tensor+file','none'],

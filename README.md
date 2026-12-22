@@ -1,5 +1,9 @@
 # VNT · VN-Ternary
 
+VNT do **Long Ngo** phát triển và phát hành theo [giấy phép MIT](LICENSE).
+
+**[Chạy thử VNT trên trình duyệt](https://base27-cvnss.github.io/VNT/)**
+
 [![VNT PC](https://github.com/Base27-CVNSS/VNT/actions/workflows/test.yml/badge.svg)](https://github.com/Base27-CVNSS/VNT/actions/workflows/test.yml)
 
 **Bản thử nghiệm 0.1.0.** Dùng cú pháp CVNSS4.0 để xử lý văn bản tiếng Việt và tính toán với trọng số −1, 0, +1 trên CPU. Mã nguồn là tệp UTF-8 `.vnts`. Tệp `.vnt` lưu dữ liệu mô hình theo VNT-SPEC-001.
@@ -78,6 +82,12 @@ Kết quả hai cột là **3 và −2**. Ví dụ `nhany(x)` nhúng tối đa 2
 **Tokenizer mô hình.** Token mặc định `vi-words-v1` dùng quy tắc. Nếu có mô hình được đóng gói với `--tokenizer vi-bpe-32k` và tệp tokenizer.json tương ứng, cài `python -m pip install tokenizers==0.22.1`, chạy `python tools/bpe.py W.vnt tokenizer.json < examples/corpus.txt > ids.jsonl`. Có thể chỉ định `--size 32768` thay cho 32000. Bộ chuyển tiếp gọi thư viện Tokenizers viết bằng Rust. Kiểm tra ID và số mục chưa đủ để xác nhận tương thích từ vựng, phải dùng đúng tệp của mô hình.
 
 **Giọng nói trên Windows.** Trong Windows PowerShell 5.1 chạy `.\tools\speech.ps1 -Mode list`. Khi hệ thống có giọng hoặc engine SAPI vi-VN tương ứng, dùng `.\tools\speech.ps1 -Mode tts -Text "Xin chào" -Wav chao.wav` để tạo tệp mới, hoặc `.\tools\speech.ps1 -Mode stt -Wav chao.wav` để đọc bản chép lời. Nếu số engine là 0, phần WAV đó chưa dùng được trên máy. Dữ liệu văn bản, WER và chuẩn hóa vẫn chạy độc lập.
+
+## Trang công khai và giấy phép
+
+GitHub Pages xuất bản [trang VNT](https://base27-cvnss.github.io/VNT/) từ thư mục gốc của nhánh `main`. Khi sửa giao diện, chỉnh `docs/index.html` rồi chạy `node tools/pages.js` để cập nhật trang chủ. Hai bản dùng chung CSS, JavaScript và ví dụ trong `docs/`.
+
+© 2026 Long Ngo. [MIT License](LICENSE) áp dụng cho phần mềm VNT và tài liệu đi kèm. Trường `license` trong tệp mô hình mô tả giấy phép của từng mô hình. Thư viện bên ngoài, mô hình và bộ dữ liệu do người dùng bổ sung có giấy phép riêng.
 
 ## Phạm vi
 

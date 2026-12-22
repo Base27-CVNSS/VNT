@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNT · Lập trình cho tiếng Việt</title>
+<meta name="author" content="Long Ngo">
+<link rel="license" href="https://github.com/Base27-CVNSS/VNT/blob/main/LICENSE">
+<meta name="description" content="Thử ngôn ngữ VNT với cú pháp CVNSS4.0. Tách từ, gán nhãn, xử lý bản chép lời và tính toán tam phân trên CPU.">
+<link rel="stylesheet" href="docs/style.css">
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#top" aria-label="VNT đầu trang"><svg viewBox="0 0 42 36" width="40" aria-hidden="true"><path fill="#113832" d="M0 2h10l11 19L32 2h10L24 34h-6z"/><path fill="#00a980" d="M14 2h14l-7 12z"/></svg>VNT</a>
+<nav><a href="#lab">Chạy thử</a><a href="#words">Cú pháp</a><a href="#ram">Bộ nhớ</a><a href="#pc">Cài đặt</a></nav>
+<a class="gh" href="https://github.com/Base27-CVNSS/VNT"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.15c-3.24.7-3.92-1.39-3.92-1.39-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.73 1.26 3.4.96.1-.75.41-1.26.74-1.55-2.58-.3-5.3-1.29-5.3-5.74 0-1.27.46-2.3 1.2-3.12-.12-.3-.52-1.49.12-3.1 0 0 .98-.32 3.2 1.19A11.1 11.1 0 0 1 12 6.19c.99 0 1.98.13 2.91.39 2.22-1.51 3.2-1.19 3.2-1.19.64 1.61.24 2.8.12 3.1.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.17v3.13c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .6Z"/></svg>GitHub</a>
+</div></header>
+<main id="top" class="wrap">
+<section class="intro">
+<div>
+<div class="kicker"><b>VNT 0.1.0</b> VN-TERNARY</div>
+<h1>Lập trình cho<br><em>tiếng Việt.</em></h1>
+<p>Từ gán nhãn văn bản đến suy luận tam phân trên CPU. Viết bằng cú pháp CVNSS4.0 và biên dịch thành chương trình chạy trên PC.</p>
+<div class="byline">Phát triển bởi <strong>Long Ngo</strong> <span aria-hidden="true">·</span> <a href="https://github.com/Base27-CVNSS/VNT/blob/main/LICENSE" rel="license">Giấy phép MIT</a></div>
+</div>
+<figure><svg id="plane" viewBox="0 0 520 350" role="img" aria-label="Hai mặt phẳng bit dương và âm tạo thành trọng số tam phân"></svg></figure>
+</section>
+<section id="lab" class="studio" aria-label="Chạy thử VNT">
+<div class="controls">
+<div id="demos" class="tabs" role="group" aria-label="Chương trình mẫu"></div>
+<button id="run" class="primary"><svg viewBox="0 0 16 16" width="16" aria-hidden="true"><path fill="currentColor" d="M3 1.5v13L14 8z"/></svg>Chạy mã</button>
+</div>
+<div class="panes">
+<div class="source">
+<div class="bar"><span id="file"></span><button id="reset" title="Nạp lại ví dụ">Đặt lại</button><button id="save">Tải mã</button></div>
+<div class="editor">
+<div id="lines" aria-hidden="true"></div><pre id="color" aria-hidden="true"></pre>
+<textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Mã nguồn VNT"></textarea>
+</div>
+<label class="stdin" hidden>Dữ liệu cho docr()<input id="input" value="Xin chào Việt Nam!"></label>
+</div>
+<div class="result">
+<div class="bar"><button id="output" class="on">Kết quả</button><button id="cpp">C++</button><button id="ast">AST</button><span id="status" role="status"></span></div>
+<pre tabindex="0" id="result" aria-live="polite"></pre>
+<div class="resultFoot"><span id="hint"></span><button id="copy">Sao chép</button></div>
+</div>
+</div>
+</section>
+<div class="below"><span>Mã chạy cục bộ trong trình duyệt.</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> để chạy</span></div>
+<section class="split" id="words">
+<div><div class="kicker">CVNSS4.0</div><h2>Tra từ khóa</h2>
+<p>Mỗi từ khóa có một mã cố định. Các âm tiết ghép bằng dấu gạch dưới. Văn bản trong dấu nháy giữ nguyên dấu tiếng Việt.</p>
+<label for="convert">Thử chuyển chữ Quốc ngữ</label><input id="convert" value="Tôi yêu tiếng Việt" maxlength="600">
+<output id="cv"></output>
+</div>
+<div><input id="search" aria-label="Tìm từ khóa" placeholder="Tìm theo tiếng Việt, mã hoặc tên kỹ thuật">
+<div class="scroll"><table><thead><tr><th>Tiếng Việt</th><th>CVNSS4.0</th><th>Tên kỹ thuật</th></tr></thead><tbody id="dict"></tbody></table></div></div>
+</section>
+<section class="split" id="ram">
+<div><div class="kicker">L1 · BIT-PLANE</div><h2>Trọng số chiếm bao nhiêu bộ nhớ?</h2>
+<p>Hai bit biểu diễn ba giá trị −1, 0 và +1. Với ma trận K × N, mỗi nhóm dọc trục K dùng thêm một hệ số FP16 trên mỗi cột.</p>
+<div class="inputs"><label>K<input type="number" id="k" min="1" max="1000000" value="4096"></label><label>N<input type="number" id="n" min="1" max="1000000" value="4096"></label><label>Nhóm<select id="group"><option>32</option><option selected>64</option><option>128</option></select></label></div>
+</div>
+<div class="memory"><strong id="ratio"></strong><div id="meters"></div><small id="note"></small></div>
+</section>
+<section class="split" id="pc">
+<div><div class="kicker">WINDOWS X64</div><h2>Chạy trên PC</h2>
+<p>Giải nén mã nguồn và mở thư mục trong Command Prompt. Dùng Node.js 22 để chạy thử. Cài Visual Studio Build Tools với C++ và Windows SDK để tạo tệp EXE.</p>
+<a class="primary" href="https://github.com/Base27-CVNSS/VNT/archive/refs/heads/main.zip">Tải mã nguồn ZIP</a>
+</div>
+<div>
+<h3>Kiểm tra và chạy ví dụ</h3><pre class="cmd">vntc check examples\nhan.vnts
+vntc run examples\nhan.vnts</pre>
+<h3>Biên dịch và mở bản chạy độc lập</h3><pre class="cmd">build-windows.cmd
+build\nhan.exe</pre>
+<a href="https://github.com/Base27-CVNSS/VNT/actions/workflows/test.yml">Kiểm thử và bản dựng Windows</a>
+</div>
+</section>
+<section class="more"><h2>Tài liệu kỹ thuật</h2>
+<details open><summary>Phạm vi của bản 0.1</summary><p>Trình soạn thảo chạy cây cú pháp và có thể xuất C++17. Bộ công cụ PC có thêm trình biên dịch AOT, lượng tử hóa FP16/FP32, kiểm tra tệp .vnt và thư viện C ABI. Ví dụ LLM chuẩn bị dữ liệu đầu vào. WER đo sai khác giữa hai bản chép lời. VNT chưa đi kèm mô hình tạo văn bản, nhận dạng hay tổng hợp giọng nói. Trên Windows, công cụ speech.ps1 có thể gọi giọng đọc hoặc bộ nhận dạng vi-VN do máy cung cấp.</p></details>
+<details><summary>Từ vựng, nhãn BIO và ID token</summary><p>Hàm takj tách theo âm tiết và dấu câu. Đối số thứ hai là từ điển cụm từ, phân cách bằng |. Hàm nhans gắn B ở đầu thực thể và I ở phần tiếp theo, các token ngoài thực thể nhận O. Hàm mas với từ vựng trả ID từ 1, dành 0 cho từ lạ. ID băm khi bỏ từ vựng có thể trùng nhau và không thay thế tokenizer BPE của mô hình.</p></details>
+<details><summary>Tích hợp C, C++, Rust và Mojo</summary><p>Thư viện vnt cung cấp giao diện C với bộ đệm thuộc bên gọi. Xem <a href="https://github.com/Base27-CVNSS/VNT/tree/main/bindings">các ví dụ liên kết</a> và <a href="https://github.com/Base27-CVNSS/VNT/blob/main/spec/PROFILE.md">phạm vi tương thích</a> trước khi tích hợp.</p></details>
+</section>
+</main>
+<footer class="wrap"><b>VNT · © 2026 Long Ngo</b><a href="https://github.com/Base27-CVNSS/VNT/blob/main/LICENSE" rel="license">MIT License</a><a href="https://github.com/Base27-CVNSS/VNT/blob/main/spec/VNT-SPEC-001.md">VNT-SPEC-001</a><a href="https://github.com/Base27-CVNSS/VNT/tree/main/tests">Bộ kiểm thử</a></footer>
+<script src="docs/cvnss.js"></script><script src="docs/compiler.js"></script><script src="docs/examples.js"></script><script src="docs/app.js"></script>
+</body></html>

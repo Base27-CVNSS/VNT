@@ -19,6 +19,6 @@ goij ModelTernary {
     scale: FP16;
     metadata: {
         prompt_template_id: "chatml",
-        license: "Apache-2.0",
+        license: "MIT",
     };
 }

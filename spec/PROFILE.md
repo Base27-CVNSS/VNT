@@ -26,7 +26,7 @@ Chạy trên Linux x86-64, AMD EPYC 9V74, Python 3.12, GCC 14, 22/12/2026. Kết
 |---|---|
 | `python3 tests/l1_test.py --large` | Đủ 15 tình huống §11.2 của bộ kiểm nội bộ, thêm 5 trường hợp biên. PERF-01 ghi và đọc lại tệp 2.147.483.936 byte, một tensor U8 2 GiB. Đỉnh RSS của tiến trình Python 14.976 KiB, khoảng 14,6 MiB, 14,83 giây tính cả ghi, đọc và xác minh. |
 | `python3 tests/kernel_test.py build/libvnt.so build/avx2.so build/scalar.so` | 9 shape × 3 group, A ngẫu nhiên seed 42, đầu ra FP32 khớp byte với đường scalar L1, kiểm tra làm tròn FP16. Chưa đo NEON trên thiết bị ARM. |
-| `node tests/frontend.js` | 23 phép thử tích hợp của bộ chuyển đổi. AST ví dụ §8.4 và bản CVNSS trùng nhau. Có test âm và kiểm tra thực thi. |
+| `node tests/frontend.js` | 23 phép thử tích hợp của bộ chuyển đổi. AST ví dụ §8.4 và bản CVNSS khớp nhau sau khi quy về cùng giá trị trường license. Bản tham chiếu giữ nguyên Apache-2.0 của ví dụ trong đặc tả, bản chạy thử dùng MIT. Có test âm và kiểm tra thực thi. |
 | `build/abi` | Version, tham số, OOM, capability, compile, run và giải phóng. Kiểm tra cấp phát theo callback, số handle còn lại bằng 0. Chưa có bộ fixture ngoài để công nhận ABI đầy đủ. |
 | `make ort` | Thư viện ORT 1.21.0 dùng header API 20. Nạp domain và chạy MatMulTernary trên đồ thị ONNX với x = [8,2], w = [1,−1], scale = 0,5 cho kết quả 3. Tokenize và EmbeddingLookup đã kiểm ở biên ABI VNT, chưa kiểm đồ thị riêng cho hai op này. |
 
