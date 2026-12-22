@@ -10,8 +10,8 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: make -j2 check && make rust && make large
@@ -20,8 +20,8 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: MSVC x64
@@ -49,18 +49,30 @@ jobs:
             bindings/
             vntc.js
             tools/*.py
+            tools/*.js
             README.md
   mojo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Link the Mojo client with the VNT C ABI
         run: |
           make build/libvnt.so
-          python -m pip install mojo
+          python -m pip install mojo==1.3.0
           mojo --version
-          mojo build bindings/demo.mojo -Lbuild -lvnt -o build/mojo-client
+          mojo build bindings/demo.mojo -Xlinker -Lbuild -Xlinker -lvnt -o build/mojo-client
           LD_LIBRARY_PATH=build build/mojo-client
+  mlir:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y mlir-18-tools
+          node vntc.js mlir examples/linear.vnts -o linear.mlir
+          mlir-translate-18 --mlir-to-llvmir linear.mlir -o linear.ll
+          clang linear.ll src/print.c -o linear
+          test "$(./linear)" = "4"

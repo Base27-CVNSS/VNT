@@ -6,8 +6,8 @@ const win=process.platform==='win32';
 const [cmd,source,...rest]=process.argv.slice(2);
 function main(){
   if(cmd==='words') return console.table(Object.entries(vnt.codes).map(([k,code])=>({code,vi:vnt.words[k],alias:k})));
-  if(!source||!['check','run','build','emit','ast','llvm'].includes(cmd)) {
-    console.log('VNT '+vnt.version+' · node vntc.js words | check|run|ast|emit|llvm|build file.vnts [-o file] [--link object]');
+  if(!source||!['check','run','build','emit','ast','llvm','mlir'].includes(cmd)) {
+    console.log('VNT '+vnt.version+' · node vntc.js words | check|run|ast|emit|mlir|llvm|build file.vnts [-o file] [--link object]');
     if(cmd&&cmd!=='--help') process.exitCode=2;
     return;
   }
@@ -28,9 +28,9 @@ function main(){
     else if(rest[i]==='--link') links.push(path.resolve(rest[i+1]));
     else throw Error('Tùy chọn không hợp lệ');
   }
-  const cpp=vnt.cpp(defs);
+  const cpp=cmd==='mlir'?require('./tools/mlir')(defs):vnt.cpp(defs);
   if(output===path.resolve(source)) throw Error('Trùng tệp nguồn');
-  if(cmd==='emit') return output ? fs.writeFileSync(output,cpp) : process.stdout.write(cpp);
+  if(cmd==='emit'||cmd==='mlir') return output ? fs.writeFileSync(output,cpp) : process.stdout.write(cpp);
   const llvm=cmd==='llvm';
   output??=path.resolve(path.parse(source).name+(llvm?'.ll':win?'.exe':''));
   if(output===path.resolve(source)) throw Error('Trùng tệp nguồn');

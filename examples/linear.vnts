@@ -1,0 +1,5 @@
+haml chihj() {
+  dath x = [2, 3, 4, 5];
+  dath y = tikj(x, [1, -1, 0, 1]);
+  in(y);
+}

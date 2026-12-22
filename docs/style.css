@@ -99,7 +99,7 @@ footer b{margin-right:auto}
  .intro,.split,.panes{grid-template-columns:1fr}
  .intro{padding:32px 0 16px}figure{height:203px;margin-top:12px}
  .intro p,p{font-size:1rem}.controls{align-items:stretch;padding:12px;flex-wrap:wrap}
- .tabs{width:100%;flex-wrap:nowrap;overflow:auto;gap:2px;padding:0 0 5px}
+ .tabs{width:100%;flex-wrap:wrap;overflow:visible;gap:2px;padding:0 0 5px}
  #run{width:100%}.tabs button{font-size:.885rem}.editor{height:245px;font-size:14px}
  .bar{gap:12px;height:44px}.bar button,.resultFoot button{font-size:.85rem}
  #file{font-size:.84rem}#result{min-height:142px;padding:14px;font-size:14px}
