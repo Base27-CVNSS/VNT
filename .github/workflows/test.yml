@@ -17,6 +17,10 @@ jobs:
       - run: node tools/pages.js --check
       - run: make -j2 check && make rust && make large
       - run: python3 -m venv build/env && build/env/bin/python -m pip install tokenizers==0.22.1 && build/env/bin/python tests/bpe_test.py
+      - name: Check the offline editor and Vietnamese fonts in Chrome
+        run: |
+          build/env/bin/python -m pip install playwright==1.55.0
+          build/env/bin/python tests/typography.py
   windows:
     runs-on: windows-latest
     env:

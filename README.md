@@ -87,6 +87,8 @@ Kết quả hai cột là **3 và −2**. Ví dụ `nhany(x)` nhúng tối đa 2
 
 GitHub Pages xuất bản [trang VNT](https://base27-cvnss.github.io/VNT/) từ thư mục gốc của nhánh `main`. Khi sửa giao diện, chỉnh `docs/index.html` rồi chạy `node tools/pages.js` để cập nhật trang chủ. Hai bản dùng chung CSS, JavaScript và ví dụ trong `docs/`.
 
+Trang dùng [Be Vietnam Pro, Newsreader và JetBrains Mono](docs/fonts/README.md) từ Google Fonts. Các phông WOFF2 đi kèm bản ngoại tuyến theo giấy phép SIL Open Font License 1.1. Khi sao chép trang, giữ nguyên thư mục `docs/fonts/` và các tệp giấy phép bên trong.
+
 © 2026 Long Ngo. [MIT License](LICENSE) áp dụng cho phần mềm VNT và tài liệu đi kèm. Trường `license` trong tệp mô hình mô tả giấy phép của từng mô hình. Thư viện bên ngoài, mô hình và bộ dữ liệu do người dùng bổ sung có giấy phép riêng.
 
 ## Phạm vi

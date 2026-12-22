@@ -4,3 +4,4 @@
 *.f16 binary
 *.f32 binary
 *.onnx binary
+*.woff2 binary
