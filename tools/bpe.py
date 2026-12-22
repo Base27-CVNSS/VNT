@@ -17,10 +17,11 @@ try:
     from tokenizers import Tokenizer
     from tokenizers.models import BPE
 except ImportError:
-    p.error('Install tokenizers for this optional adapter.')
+    p.error('Install tokenizers==0.22.1 for this optional adapter.')
 tok = Tokenizer.from_file(args.tokenizer)
+l1.require(hasattr(tok, 'encode'), 'Requires tokenizers==0.22.1')
 l1.require(isinstance(tok.model, BPE), 'BPE required')
-# Validate the serialized ID space across 0.x and 1.x Tokenizers APIs.
+# Validate the serialized ID space including added tokens.
 with open(args.tokenizer, encoding='utf-8') as config:
     data = json.load(config)
     ids = set(data['model']['vocab'].values())

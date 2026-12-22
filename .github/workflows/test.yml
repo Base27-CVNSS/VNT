@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: make -j2 check && make rust && make large
-      - run: python3 -m venv build/env && build/env/bin/python -m pip install tokenizers==1.0.0 && build/env/bin/python tests/bpe_test.py
+      - run: python3 -m venv build/env && build/env/bin/python -m pip install tokenizers==0.22.1 && build/env/bin/python tests/bpe_test.py
   windows:
     runs-on: windows-latest
     env:
