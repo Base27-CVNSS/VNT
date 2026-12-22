@@ -19,7 +19,14 @@ try:
 except ImportError:
     p.error('Install tokenizers for this optional adapter.')
 tok = Tokenizer.from_file(args.tokenizer)
-l1.require(isinstance(tok.model, BPE) and tok.get_vocab_size() == args.size, 'BPE vocabulary size')
+l1.require(isinstance(tok.model, BPE), 'BPE required')
+# Validate the serialized ID space across 0.x and 1.x Tokenizers APIs.
+with open(args.tokenizer, encoding='utf-8') as config:
+    data = json.load(config)
+    ids = set(data['model']['vocab'].values())
+    ids.update(entry['id'] for entry in data.get('added_tokens', []))
+    l1.require(ids == set(range(args.size)), 'BPE vocabulary size or gaps')
+    del data, ids
 sys.stdin.reconfigure(encoding='utf8')
 for line in sys.stdin:
     text = unicodedata.normalize('NFC', line.rstrip('\r\n'))

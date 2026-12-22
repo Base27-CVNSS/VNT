@@ -75,7 +75,7 @@ Kết quả hai cột là **3 và −2**. Ví dụ `nhany(x)` nhúng tối đa 2
 | C/C++, Rust và Mojo | [bindings](bindings) | Thư viện C ABI và các tệp gọi mẫu |
 | ONNX Runtime | [src/ort.cpp](src/ort.cpp) | Ba custom op CPU, domain `vn.base27.vnt` |
 
-**Tokenizer mô hình.** Token mặc định `vi-words-v1` dùng quy tắc. Nếu có mô hình được đóng gói với `--tokenizer vi-bpe-32k` và tệp tokenizer.json tương ứng, cài `python -m pip install tokenizers`, chạy `python tools/bpe.py W.vnt tokenizer.json < examples/corpus.txt > ids.jsonl`. Có thể chỉ định `--size 32768` thay cho 32000. Bộ chuyển tiếp gọi thư viện Tokenizers viết bằng Rust. Kiểm tra ID và số mục chưa đủ để xác nhận tương thích từ vựng, phải dùng đúng tệp của mô hình.
+**Tokenizer mô hình.** Token mặc định `vi-words-v1` dùng quy tắc. Nếu có mô hình được đóng gói với `--tokenizer vi-bpe-32k` và tệp tokenizer.json tương ứng, cài `python -m pip install tokenizers==1.0.0`, chạy `python tools/bpe.py W.vnt tokenizer.json < examples/corpus.txt > ids.jsonl`. Có thể chỉ định `--size 32768` thay cho 32000. Bộ chuyển tiếp gọi thư viện Tokenizers viết bằng Rust. Kiểm tra ID và số mục chưa đủ để xác nhận tương thích từ vựng, phải dùng đúng tệp của mô hình.
 
 **Giọng nói trên Windows.** Trong Windows PowerShell 5.1 chạy `.\tools\speech.ps1 -Mode list`. Khi hệ thống có giọng hoặc engine SAPI vi-VN tương ứng, dùng `.\tools\speech.ps1 -Mode tts -Text "Xin chào" -Wav chao.wav` để tạo tệp mới, hoặc `.\tools\speech.ps1 -Mode stt -Wav chao.wav` để đọc bản chép lời. Nếu số engine là 0, phần WAV đó chưa dùng được trên máy. Dữ liệu văn bản, WER và chuẩn hóa vẫn chạy độc lập.
 
