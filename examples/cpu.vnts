@@ -1,0 +1,10 @@
+haml diem(x: Vector) -> sob {
+  dath w: tam_fany = ba(-1);
+  traz tikj(x, [1, w, 0, 1]);
+}
+haml chihj() {
+  dath y = diem([2, 3, 4, 5]);
+  neub y > 0 { in("Dương"); } kac { in("Không dương"); }
+  in(y);
+  cho t trogp takj("Việt Nam") { in(t); }
+}

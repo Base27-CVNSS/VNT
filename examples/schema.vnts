@@ -1,0 +1,24 @@
+// L2: khai báo custom op
+tolj_tuv MatMulTernary(
+    A: Tensor<f16, [M, K]>,
+    B: TernaryWeight<[K, N], nhomj=64>,
+    scales: Scale<f16, [ceil(K/64), N]>
+) -> Tensor<f16, [M, N]>
+ki M > 0, K % 64 == 0, N > 0;
+
+// L1: mô tả artifact
+goij ModelTernary {
+    format: "VNT1";
+    version: "1.0.0";
+    quant_scheme: "ternary-bitplane-v1";
+    group_size_default: 64;
+    tokenizer_id: "vi-bpe-32k";
+    created_by: "vnt-quantize 1.0.0";
+    checksum_policy: "sha256-per-tensor+file";
+    weights: BitPlane<Ternary, nhomj=64>;
+    scale: FP16;
+    metadata: {
+        prompt_template_id: "chatml",
+        license: "Apache-2.0",
+    };
+}

@@ -1,0 +1,7 @@
+zugl vnt_vi::tokenizer;
+haml chihj() {
+  dath ds = takj("Tôi yêu tiếng Việt.", "tiếng Việt|Việt Nam");
+  in(ds);
+  in(mas(ds, "Tôi|yêu|tiếng Việt|."));
+  in(loik("Dịch sang tiếng Anh", noib(ds, " ")));
+}

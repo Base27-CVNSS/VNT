@@ -1,0 +1,7 @@
+haml chihj() {
+  dath cau = "Tôi đến Bến Tre.";
+  dath ds = takj(cau);
+  in(ds);
+  in(nhans(ds, "Bến Tre", "LOC"));
+  in(doiq("Tiếng Việt"));
+}

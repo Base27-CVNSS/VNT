@@ -1,0 +1,6 @@
+haml chihj() {
+  dath mau = takj("tôi yêu tiếng Việt");
+  dath stt = takj("tôi yêu tiếng Anh");
+  in(loig(mau, stt));
+  in(noij("  Xin   chào,  Bến Tre!  "));
+}

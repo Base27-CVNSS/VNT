@@ -1,0 +1,6 @@
+wojl "C" {
+  haml vnt_double(x: sob) -> sob;
+}
+haml chihj() {
+  in(vnt_double(21));
+}
