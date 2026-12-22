@@ -1,0 +1,7 @@
+const samples = {
+  "nhan": "haml chihj() {\n  dath cau = \"Tôi đến Bến Tre.\";\n  dath ds = takj(cau);\n  in(ds);\n  in(nhans(ds, \"Bến Tre\", \"LOC\"));\n  in(doiq(\"Tiếng Việt\"));\n}",
+  "llm": "zugl vnt_vi::tokenizer;\nhaml chihj() {\n  dath ds = takj(\"Tôi yêu tiếng Việt.\", \"tiếng Việt|Việt Nam\");\n  in(ds);\n  in(mas(ds, \"Tôi|yêu|tiếng Việt|.\"));\n  in(loik(\"Dịch sang tiếng Anh\", noib(ds, \" \")));\n}",
+  "cpu": "haml diem(x: Vector) -> sob {\n  dath w: tam_fany = ba(-1);\n  traz tikj(x, [1, w, 0, 1]);\n}\nhaml chihj() {\n  dath y = diem([2, 3, 4, 5]);\n  neub y > 0 { in(\"Dương\"); } kac { in(\"Không dương\"); }\n  in(y);\n  cho t trogp takj(\"Việt Nam\") { in(t); }\n}",
+  "giong": "haml chihj() {\n  dath mau = takj(\"tôi yêu tiếng Việt\");\n  dath stt = takj(\"tôi yêu tiếng Anh\");\n  in(loig(mau, stt));\n  in(noij(\"  Xin   chào,  Bến Tre!  \"));\n}",
+  "schema": "// L2: khai báo custom op\ntolj_tuv MatMulTernary(\n    A: Tensor<f16, [M, K]>,\n    B: TernaryWeight<[K, N], nhomj=64>,\n    scales: Scale<f16, [ceil(K/64), N]>\n) -> Tensor<f16, [M, N]>\nki M > 0, K % 64 == 0, N > 0;\n\n// L1: mô tả artifact\ngoij ModelTernary {\n    format: \"VNT1\";\n    version: \"1.0.0\";\n    quant_scheme: \"ternary-bitplane-v1\";\n    group_size_default: 64;\n    tokenizer_id: \"vi-bpe-32k\";\n    created_by: \"vnt-quantize 1.0.0\";\n    checksum_policy: \"sha256-per-tensor+file\";\n    weights: BitPlane<Ternary, nhomj=64>;\n    scale: FP16;\n    metadata: {\n        prompt_template_id: \"chatml\",\n        license: \"Apache-2.0\",\n    };\n}"
+};
