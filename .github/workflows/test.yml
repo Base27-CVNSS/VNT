@@ -1,0 +1,47 @@
+name: VNT PC
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: make -j2 check && make rust && make large
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: MSVC x64
+        shell: cmd
+        run: call build-windows.cmd
+      - run: |
+          python tests/l1_test.py
+          python tests/kernel_test.py build/vnt.dll
+          python tools/vnt-quantize.py --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VNT-windows-x64
+          path: |
+            build/*.exe
+            build/*.dll
+            build/*.lib
+            include/
+            examples/
+            docs/
+            vntc.cmd
+            vntc.js
+            tools/*.py
+            README.md

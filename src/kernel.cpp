@@ -7,6 +7,11 @@
 #if (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(_M_X64)) && !defined(VNT_SCALAR)
 # define X86 1
 # include <immintrin.h>
+# ifdef _MSC_VER
+#  include <intrin.h>
+# else
+#  include <cpuid.h>
+# endif
 #elif defined(__aarch64__) && !defined(VNT_SCALAR)
 # include <arm_neon.h>
 # define NEON 1
@@ -68,10 +73,8 @@ __attribute__((target("avx2,f16c"))) void avx2(ROW_ARGS) {
             auto pos=_mm256_cvtepu8_epi32(_mm_loadl_epi64((const __m128i*)(p+i)));
             auto neg=_mm256_cvtepu8_epi32(_mm_loadl_epi64((const __m128i*)(q+i)));
             auto bit=_mm256_set1_epi32(1<<(r%8));
-            auto z=_mm256_setzero_si256();
             auto sign=_mm256_sub_epi32(_mm256_cmpeq_epi32(_mm256_and_si256(neg,bit),bit),
                                        _mm256_cmpeq_epi32(_mm256_and_si256(pos,bit),bit));
-            (void)z;
             auto sc=_mm256_cvtph_ps(_mm_loadu_si128((const __m128i*)(s+size_t(r/g)*n+j)));
             auto w=_mm256_mul_ps(sc,_mm256_cvtepi32_ps(sign));
             sum=_mm256_add_ps(sum,_mm256_mul_ps(_mm256_set1_ps(a[r]),w));
@@ -123,7 +126,14 @@ Impl select_kernel() {
     if(__builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512bw")) return {avx512,"AVX-512"};
 #endif
     // F16C is reported by CPUID leaf 1, ECX bit 29.
-    if(__builtin_cpu_supports("avx2") && __builtin_cpu_supports("f16c")) return {avx2,"AVX2"};
+#ifdef _MSC_VER
+    int regs[4]; __cpuid(regs,1);
+    bool f16c=(regs[2] & (1<<29))!=0;
+#else
+    unsigned a,b,c,d;
+    bool f16c=__get_cpuid(1,&a,&b,&c,&d) && (c&(1u<<29));
+#endif
+    if(__builtin_cpu_supports("avx2") && f16c) return {avx2,"AVX2"};
 #elif defined(NEON)
     return {neon,"NEON"};
 #endif

@@ -3,8 +3,10 @@
 #include <stdint.h>
 #if defined(VNT_EP_BUILD)
 # define VNT_API
-#elif defined(_WIN32)
+#elif defined(_WIN32) && defined(VNT_BUILD)
 # define VNT_API __declspec(dllexport)
+#elif defined(_WIN32)
+# define VNT_API __declspec(dllimport)
 #else
 # define VNT_API __attribute__((visibility("default")))
 #endif
