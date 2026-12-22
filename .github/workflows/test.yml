@@ -15,10 +15,12 @@ jobs:
         with:
           node-version: '22'
       - run: make -j2 check && make rust && make large
+      - run: python3 -m venv build/env && build/env/bin/python -m pip install tokenizers && build/env/bin/python tests/bpe_test.py
   windows:
     runs-on: windows-latest
     env:
       PYTHONUTF8: '1'
+      VNT_TEST_MODEL: '1'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -27,6 +29,9 @@ jobs:
       - name: MSVC x64
         shell: cmd
         run: call build-windows.cmd
+      - name: Check local speech engines
+        shell: powershell
+        run: .\tools\speech.ps1 -Mode list
       - run: |
           python tests/l1_test.py
           python tests/kernel_test.py build/vnt.dll
@@ -37,6 +42,7 @@ jobs:
           path: |
             build/*.exe
             build/*.dll
+            build/*.vnt
             build/*.lib
             include/
             examples/
@@ -50,6 +56,8 @@ jobs:
             vntc.js
             tools/*.py
             tools/*.js
+            tools/*.ps1
+            spec/
             README.md
   mojo:
     runs-on: ubuntu-latest

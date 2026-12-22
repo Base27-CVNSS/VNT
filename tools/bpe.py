@@ -1,0 +1,26 @@
+"""Optional offline Hugging Face Tokenizers adapter for vi-bpe-32k artifacts."""
+import argparse
+import json
+import sys
+import unicodedata
+import l1
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('model')
+p.add_argument('tokenizer', help='matching local tokenizer.json')
+p.add_argument('--size', type=int, choices=[32000,32768], default=32000)
+args = p.parse_args()
+with open(args.model, 'rb') as f:
+    _, meta, _ = l1.read(f)
+l1.require(meta.get('tokenizer_id') == 'vi-bpe-32k', 'tokenizer_id')
+try:
+    from tokenizers import Tokenizer
+    from tokenizers.models import BPE
+except ImportError:
+    p.error('Install tokenizers for this optional adapter.')
+tok = Tokenizer.from_file(args.tokenizer)
+l1.require(isinstance(tok.model, BPE) and tok.get_vocab_size() == args.size, 'BPE vocabulary size')
+sys.stdin.reconfigure(encoding='utf8')
+for line in sys.stdin:
+    text = unicodedata.normalize('NFC', line.rstrip('\r\n'))
+    print(json.dumps(tok.encode(text).ids))

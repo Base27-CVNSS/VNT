@@ -26,6 +26,11 @@ for %%i in (nhan llm cpu giong tts) do (
   node vntc.js build examples\%%i.vnts -o build\%%i.exe || exit /b 1
 )
 build\nhan.exe || exit /b 1
+if defined VNT_TEST_MODEL (
+  python tools\sample.py || exit /b 1
+  node vntc.js build examples\model.vnts --model build\demo.vnt -o build\model.exe || exit /b 1
+  build\model.exe || exit /b 1
+)
 echo VNT 0.1 / x64 OK
 exit /b 0
 :missing

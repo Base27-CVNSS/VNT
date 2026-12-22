@@ -49,7 +49,15 @@ inline double dot(const Vector& a,const Vector& b) {
     for(size_t i=0;i<a.size();i++) v+=a[i]*trit(b[i]);
     return finite(v);
 }
-inline std::string input() { std::string s; std::getline(std::cin,s); return s; }
+inline const std::string& input() {
+    static const std::string line=[]{
+        std::string s;
+        std::getline(std::cin,s);
+        if(!s.empty() && s.back()=='\r') s.pop_back();
+        return s;
+    }();
+    return line;
+}
 inline bool contains(Text a,Text b) { return a.find(b)!=std::string::npos; }
 inline std::string prompt(Text t,Text s) {return t+"\n"+s;}
 inline uint32_t next(Text s,size_t& i) {

@@ -12,7 +12,7 @@ const words = {
   text:'chuỗi', number:'số', bool:'đúng sai', Ternary:'tam phân',
   tokenize:'tách', join:'nối', len:'đếm', label:'nhãn', ids:'mã', norm:'chuẩn',
   lower:'nhỏ', cvss:'đổi', wer:'lỗi', dot:'tích', trit:'ba', input:'đọc',
-  contains:'tìm', speech:'nói', prompt:'lời', group:'nhóm'
+  contains:'tìm', speech:'nói', prompt:'lời', group:'nhóm', linear:'nhân'
 };
 const codes = Object.fromEntries(Object.entries(words).map(([k,v])=>[k,encode(v).replace(/ /g,'_')]));
 const lookup = new Map(Object.entries(codes).map(([k,v])=>[v,k]));
@@ -20,12 +20,12 @@ if (lookup.size !== Object.keys(words).length) throw Error('Trùng mã từ khó
 const primitives = new Set(('Ternary text number bool f16 f32 f64 string u8 u16 u32 u64 i8 i16 i32 i64 '+
   'FP16 OpSchema PrepackedBuffer MaskBitSlice Tokens Vector').split(' '));
 const signatures = {
-  tokenize:[['text'],['text','text']], join:[['Tokens','text']], len:[['Tokens'],['Vector'],['text']],
+  linear:[['Vector']], tokenize:[['text'],['text','text']], join:[['Tokens','text']], len:[['Tokens'],['Vector'],['text']],
   label:[['Tokens','text','text']], ids:[['Tokens'],['Tokens','text']], norm:[['text']], lower:[['text']],
   wer:[['Tokens','Tokens']], dot:[['Vector','Vector']], trit:[['number']], input:[[]],
   contains:[['text','text']], speech:[['text']], prompt:[['text','text']], cvss:[['text']]
 };
-const results = {tokenize:'Tokens',join:'text',len:'number',label:'Tokens',ids:'Vector',norm:'text',
+const results = {linear:'Vector',tokenize:'Tokens',join:'text',len:'number',label:'Tokens',ids:'Vector',norm:'text',
   lower:'text',wer:'number',dot:'number',trit:'Ternary',input:'text',contains:'bool',
   speech:'text',prompt:'text',cvss:'text'};
 const operators = new Map([['==',1],['!=',1],['>',1],['<',1],['>=',1],['<=',1],
@@ -353,6 +353,7 @@ function ids(a,vocab) {
   });
 }
 const builtin={
+  linear:()=>{throw Error('nhany cần vntc build --model trên PC');},
   tokenize:tokens,join:(a,s)=>a.join(s),len:a=>typeof a==='string'?[...a].length:a.length,
   label:bio,ids,norm:s=>s.normalize('NFC'),lower:s=>s.toLowerCase(),wer,
   dot:(a,b)=>{
@@ -436,7 +437,7 @@ function run(defs,input='') {
   execute(main.body,new Map());
   return lines.join('\n');
 }
-function cpp(defs) {
+function cpp(defs,model='') {
   const types={number:'double',Ternary:'double',bool:'bool',text:'std::string',Tokens:'vnt::Tokens',Vector:'vnt::Vector'};
   const fns=new Map(defs.filter(d=>d.kind==='fn').map(f=>[f.id,f]));
   if(!defs.some(f=>f.main)) throw Error('Biên dịch chương trình cần haml chihj()');
@@ -454,7 +455,9 @@ function cpp(defs) {
     case 'neg': return '(-'+emit(x.x)+')';
     case 'array': return 'vnt::Vector{'+x.items.map(emit).join(', ')+'}';
     case 'call': return fname(fns.get(x.fn))+'('+x.args.map(emit).join(', ')+')';
-    case 'builtin': return 'vnt::'+x.key+'('+x.args.map(emit).join(', ')+')';
+    case 'builtin':
+      if(x.key==='linear'&&!model) throw Error('nhany cần --model FILE.vnt');
+      return 'vnt::'+x.key+'('+x.args.map(emit).join(', ')+')';
     case 'bin': {
       const a=emit(x.a),b=emit(x.b);
       if(x.op==='/'||x.op==='%') return 'vnt::divide('+a+','+b+','+(x.op==='%')+')';
@@ -473,7 +476,7 @@ function cpp(defs) {
       return pad+'for (const auto& v'+s.id+' : '+x+') {\n'+body(s.body,next)+'\n'+pad+'}';
     }).join('\n');
   }
-  let out='#include "vnt_std.hpp"\n';
+  let out='#include "vnt_std.hpp"\n'+model;
   for(const f of fns.values()) {
     const ps=f.params.map(p=> (f.ffi?'double':'const '+types[p.ty.tag]+'&')+' v'+p.id).join(', ');
     if(f.ffi) out+='extern "C" double '+f.name+'('+ps+');\n';

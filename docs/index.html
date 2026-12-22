@@ -73,7 +73,7 @@ build\nhan.exe</pre>
 </div>
 </section>
 <section class="more"><h2>Tài liệu kỹ thuật</h2>
-<details open><summary>Phạm vi của bản 0.1</summary><p>Trình soạn thảo chạy cây cú pháp và có thể xuất C++17. Bộ công cụ PC có thêm trình biên dịch AOT, lượng tử hóa FP16/FP32, kiểm tra tệp .vnt và thư viện C ABI. Ví dụ LLM chuẩn bị dữ liệu đầu vào. WER đo sai khác giữa hai bản chép lời. VNT chưa đi kèm mô hình tạo văn bản, nhận dạng hay tổng hợp giọng nói.</p></details>
+<details open><summary>Phạm vi của bản 0.1</summary><p>Trình soạn thảo chạy cây cú pháp và có thể xuất C++17. Bộ công cụ PC có thêm trình biên dịch AOT, lượng tử hóa FP16/FP32, kiểm tra tệp .vnt và thư viện C ABI. Ví dụ LLM chuẩn bị dữ liệu đầu vào. WER đo sai khác giữa hai bản chép lời. VNT chưa đi kèm mô hình tạo văn bản, nhận dạng hay tổng hợp giọng nói. Trên Windows, công cụ speech.ps1 có thể gọi giọng đọc hoặc bộ nhận dạng vi-VN do máy cung cấp.</p></details>
 <details><summary>Từ vựng, nhãn BIO và ID token</summary><p>Hàm takj tách theo âm tiết và dấu câu. Đối số thứ hai là từ điển cụm từ, phân cách bằng |. Hàm nhans gắn B ở đầu thực thể và I ở phần tiếp theo, các token ngoài thực thể nhận O. Hàm mas với từ vựng trả ID từ 1, dành 0 cho từ lạ. ID băm khi bỏ từ vựng có thể trùng nhau và không thay thế tokenizer BPE của mô hình.</p></details>
 <details><summary>Tích hợp C, C++, Rust và Mojo</summary><p>Thư viện vnt cung cấp giao diện C với bộ đệm thuộc bên gọi. Xem <a href="https://github.com/Base27-CVNSS/VNT/tree/main/bindings">các ví dụ liên kết</a> và <a href="https://github.com/Base27-CVNSS/VNT/blob/main/spec/PROFILE.md">phạm vi tương thích</a> trước khi tích hợp.</p></details>
 </section>

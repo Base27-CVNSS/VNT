@@ -1,0 +1,5 @@
+// Ma trận [4,2] chọn lúc biên dịch bằng --model.
+haml chihj() {
+  dath x = [2, 3, 4, 5];
+  in(nhany(x));
+}
