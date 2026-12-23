@@ -3,6 +3,18 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cstddef>
+// Freeze the LP64/LLP64 layouts consumed by external callers of VNT EP ABI 1.
+static_assert(sizeof(void*)==8 && sizeof(VntStatus)==4);
+static_assert(sizeof(VntEpVersion)==12 && alignof(VntEpVersion)==4);
+static_assert(sizeof(VntHostApi)==8 && offsetof(VntHostApi,ort_api_version)==4);
+static_assert(sizeof(VntAllocator)==24 && offsetof(VntAllocator,free)==16);
+static_assert(sizeof(VntCapability)==12 && offsetof(VntCapability,embedding)==8);
+static_assert(sizeof(VntSubgraph)==24 && offsetof(VntSubgraph,group)==20);
+static_assert(sizeof(VntTensorView)==16 && offsetof(VntTensorView,bytes)==8);
+static_assert(sizeof(VntRunResult)==16 && offsetof(VntRunResult,elements)==8);
+static_assert(sizeof(VntEpApi)==80 && alignof(VntEpApi)==8);
+static_assert(offsetof(VntEpApi,ep_get_info)==72 && offsetof(VntEpApi,ep_run)==56);
 struct State { int n=0; bool fail=false; };
 int main(){
     const auto api=VntEpGetApi(1);

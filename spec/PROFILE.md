@@ -1,4 +1,4 @@
-# VNT 0.1.0 · Đối chiếu VNT-SPEC-001 v1.0
+# VNT 0.1.1 · Đối chiếu VNT-SPEC-001 v1.0
 
 Kho ban đầu trống. [Tài liệu gốc](VNT-SPEC-001.md) được lưu để đối chiếu, giữ nguyên nội dung, chuẩn hóa xuống dòng LF. Những số liệu so sánh, liên kết và trạng thái trong tài liệu gốc chưa được thẩm định độc lập. Hồ sơ này mô tả mã thực tế. Bản 0.1 chưa được chứng nhận tương thích v1.0.
 
@@ -12,8 +12,8 @@ Kho ban đầu trống. [Tài liệu gốc](VNT-SPEC-001.md) được lưu để
 | §4.5, §5 | L1 đóng bit theo chỉ số phẳng k×N+n. L2 dùng byte (k/8)×N+n và bit k%8. Gọi vnt_prepack một lần rồi giữ hai plane cho các lần chạy. Với K lẻ, làm tròn lên ceil(K/8). Kernel suy luận ma trận dùng group_axis=0, transB=0, scale FP16 bắt buộc. Reader hỗ trợ trục nhóm tổng quát. |
 | §6 | vnt_linear đọc L1 trực tiếp, không bung toàn ma trận. vnt_mm đọc L2, FP32 có dispatch AVX-512, AVX2/F16C, NEON hoặc scalar tùy bản dựng. FP16 có đường scalar. mpgemm_ternary dùng FP32 ở A và C vì ABI void* không chứa dtype. Dùng hàm trả status để phát hiện lỗi. |
 | §7 | Tách ABI VNT khỏi adapter ORT. Bảng 10 hàm giữ đúng thứ tự trong tài liệu. Các struct phụ thiếu định nghĩa được ghi rõ tại include/vnt_ep.h, cần đối chiếu khi có bộ header chuẩn. |
-| §8–9 | Giữ cú pháp khai báo tương thích §8.4 và thêm CVNSS4.0, hàm thực thi, nhánh, vòng lặp và FFI scalar. Chưa hiện thực đầy đủ kiểu con trỏ và mẫu SGEMM §9.3. |
-| §10 | Có NFC, tách theo từ điển, ID từ vựng, BIO, chuẩn hóa bản chép lời, WER. vi-bpe-32k cần tokenizer.json do người dùng cung cấp. Không gắn nhãn BPE cho ID băm. |
+| §8–9 | Giữ cú pháp khai báo tương thích §8.4 và thêm CVNSS4.0, hàm thực thi, nhánh, vòng lặp và FFI scalar. Kiểm tra chữ ký qua ffi-check, kiểm tra bố cục struct của EP qua static_assert. Chưa hiện thực đầy đủ kiểu con trỏ và mẫu SGEMM §9.3. |
+| §10 | Có NFC, tách theo từ điển, ID từ vựng, BIO một cụm hoặc từ điển nhiều nhãn, JSONL, CoNLL, chuẩn hóa bản chép lời, WER. vi-bpe-32k cần tokenizer.json do người dùng cung cấp. Không gắn nhãn BPE cho ID băm. |
 | §11–14 | Có compiler AOT và MLIR số học, chưa có dialect riêng cho toàn bộ ngôn ngữ, package manager, formatter, linter hay bộ kiểm FFI tổng quát. Chưa đo 60% đỉnh SIMD hay độ chính xác so với BitNet. |
 
 ## Bộ nhớ và phép đo
@@ -28,9 +28,13 @@ Chạy trên Linux x86-64, AMD EPYC 9V74, Python 3.12, GCC 14, 22/12/2026. Kết
 | `python3 tests/kernel_test.py build/libvnt.so build/avx2.so build/scalar.so` | 9 shape × 3 group, A ngẫu nhiên seed 42, đầu ra FP32 khớp byte với đường scalar L1, kiểm tra làm tròn FP16. Chưa đo NEON trên thiết bị ARM. |
 | `node tests/frontend.js` | 23 phép thử tích hợp của bộ chuyển đổi. AST ví dụ §8.4 và bản CVNSS khớp nhau sau khi quy về cùng giá trị trường license. Bản tham chiếu giữ nguyên Apache-2.0 của ví dụ trong đặc tả, bản chạy thử dùng MIT. Có test âm và kiểm tra thực thi. |
 | `build/abi` | Version, tham số, OOM, capability, compile, run và giải phóng. Kiểm tra cấp phát theo callback, số handle còn lại bằng 0. Chưa có bộ fixture ngoài để công nhận ABI đầy đủ. |
-| `make ort` | Thư viện ORT 1.21.0 dùng header API 20. Nạp domain và chạy MatMulTernary trên đồ thị ONNX với x = [8,2], w = [1,−1], scale = 0,5 cho kết quả 3. Tokenize và EmbeddingLookup đã kiểm ở biên ABI VNT, chưa kiểm đồ thị riêng cho hai op này. |
+| `make ort` | Thư viện ORT 1.21.0 dùng header API 20. Nạp domain và chạy MatMulTernary trên đồ thị ONNX với x = [8,2], w = [1,−1], scale = 0,5 cho kết quả 3. Ngày 23/12/2026, kiểm thêm hai đồ thị riêng. Tokenize chuẩn hóa Bến Tre từ dấu kết hợp rồi trả ba ID gồm dấu chấm, EmbeddingLookup khớp cả 6 giá trị FP16 trên ba hàng truy vấn. |
 
 Reader băm theo khối 1 MiB. Bộ nhớ phụ thuộc số descriptor và kích thước metadata. Bộ lượng tử hóa giữ tối đa G hàng mỗi lượt, chi phí O(GN) số và con trỏ Python. Dữ liệu đầu vào là ma trận thô 2D, N ≤ 65536. Dùng tệp tạm cho hai plane và scale. Group auto quét ba lần rồi lượng tử hóa với group có MSE thấp nhất, ưu tiên group lớn nếu hòa. Không quy số đo RSS reader thành RAM lúc lượng tử hóa hay suy luận LLM.
+
+## Bổ sung cho 0.1.1
+
+Bản thử nghiệm này có bộ gán nhãn nhiều thực thể theo từ điển. Trên PC, chương trình giữ cây tiền tố của từ điển và dữ liệu của một dòng. Bộ nhớ phụ thuộc số tiền tố, độ dài dòng và số token. Xem [định dạng và giới hạn](language.md#gán-nhãn-theo-từ-điển). Kiểm thử đối chiếu bộ gán nhãn JavaScript với bản native nằm ở tests/bio_test.py. Bộ kiểm trình duyệt mở cả hai trang ngoại tuyến, thử tải JSONL, CoNLL và chạy lại mã VNT xuất ra.
 
 ## Giao tiếp native
 

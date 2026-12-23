@@ -144,3 +144,85 @@ function estimate() {
 }
 for(const k of ['k','n','group']) $(k).oninput=estimate;
 estimate();
+
+// The preview shows a bounded excerpt. Exports always use all validated records.
+function annotate() {
+  const view=$('preview'),count=$('count');
+  view.replaceChildren();
+  const formats=['jsonl','conll','vnts'];
+  for(const id of formats) { $(id).disabled=true; $(id).onclick=null; }
+  count.className='';
+  try {
+    const rules=$('rules').value, corpus=$('corpus').value;
+    if([rules,corpus].some(s=>new TextEncoder().encode(s).length>65536))
+      throw Error('Mỗi ô nhận tối đa 64 KiB dữ liệu UTF-8.');
+    const match=VNT.tagger(rules);
+    if(!corpus.trim()) throw Error('Nhập ít nhất một câu.');
+    const lines=corpus.split('\n');
+    if(!lines.at(-1)) lines.pop();
+    let entities=0,total=0;
+    const rows=lines.map((text,i)=>{
+      const tokens=VNT.tokens(text), labels=match(tokens);
+      total+=tokens.length;
+      for(const tag of labels) if(tag.startsWith('B-')) entities++;
+      return {line:i+1,text,tokens,labels};
+    });
+    let shown=0;
+    const frag=document.createDocumentFragment();
+    for(const row of rows) {
+      if(shown>=20||row.tokens.length>1500) break;
+      const line=document.createElement('div'),num=document.createElement('span');
+      num.textContent=row.line;line.append(num);
+      for(let i=0;i<row.tokens.length;) {
+        if(row.labels[i]==='O') {line.append(document.createTextNode(row.tokens[i++]));continue;}
+        const tag=row.labels[i].slice(2), start=i++;
+        while(i<row.tokens.length&&row.labels[i]==='I-'+tag) i++;
+        const mark=document.createElement('mark'),b=document.createElement('b');
+        b.textContent=tag;mark.dataset.tag=tag;
+        mark.append(row.tokens.slice(start,i).join(' '),b);line.append(mark);
+      }
+      frag.append(line);shown++;
+    }
+    view.append(frag);
+    count.textContent=rows.length+' dòng · '+total+' token · '+entities+' cụm'+
+        (shown<rows.length?' · Xem trước '+shown+' dòng, tệp tải đủ dữ liệu.':'');
+    const convert={
+      jsonl:()=>rows.map(row=>JSON.stringify(row)+'\n').join(''),
+      conll:()=>rows.map(row=>row.tokens.map((t,i)=>{
+        if(/[\x00-\x1f\x7f]/.test(t)) throw Error('Dòng '+row.line+' chứa ký tự điều khiển không hợp lệ trong CoNLL.');
+        return t+'\t'+row.labels[i]+'\n';
+      }).join('')+'\n').join(''),
+      vnts:()=> 'haml chihj() {\n  dath ds = takj(docr());\n  in(ds);\n  in(nhans(ds, '+JSON.stringify(rules)+'));\n}\n'
+    };
+    for(const id of formats) {
+      $(id).disabled=false;
+      $(id).onclick=()=>{
+        try {
+          const a=document.createElement('a');
+          a.download='nhan.'+id;
+          a.href=URL.createObjectURL(new Blob([convert[id]()],{type:'text/plain;charset=utf-8'}));
+          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+        } catch(e) {count.textContent=e.message;count.className='error';}
+      };
+    }
+  } catch(e) {count.textContent=e.message; count.className='error';}
+}
+for(const id of ['rules','corpus']) $(id).oninput=annotate;
+for(const b of document.querySelectorAll('[data-file]')) b.onclick=()=>{
+  const input=document.createElement('input');
+  input.type='file';input.accept='.txt,.tsv';
+  input.onchange=async()=>{
+    const file=input.files[0];
+    if(!file) return;
+    try {
+      if(file.size>65536) throw Error();
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      $(b.dataset.file).value=text;annotate();
+    } catch {
+      $('count').textContent='Cần tệp UTF-8 tối đa 64 KiB. Dữ liệu cũ vẫn được giữ.';
+      $('count').className='error';
+    }
+  };
+  input.click();
+};
+annotate();

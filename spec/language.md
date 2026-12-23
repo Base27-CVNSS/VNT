@@ -94,9 +94,38 @@ Khai báo L1 và L2 nhận Tensor, TernaryWeight, Scale, BitPlane, SimdVector c�
 | `tikj(x, w)` | Tích vô hướng, yêu cầu w chỉ chứa −1/0/1 |
 | `nhany(x)` | AOT nhân vector x với ma trận L1 đã nhúng qua --model |
 
+## Gán nhãn theo từ điển
+
+Mỗi dòng từ điển gồm mã nhãn và cụm từ, ngăn cách bằng tab hoặc khoảng trắng. Mã mở đầu bằng chữ cái in hoa ASCII, có tối đa 32 ký tự thuộc nhóm A–Z, 0–9, gạch nối và gạch dưới. Dành riêng O cho token ngoài thực thể. Mỗi cụm dài từ 1 đến 32 token. Chuẩn hóa NFC trước khi khớp. Hai nhãn khác nhau cho cùng dãy token gây lỗi. Duyệt từ trái sang phải, chọn cụm dài nhất, phân biệt hoa thường và bỏ qua phần đã gán. Ví dụ [bio.vnts](../examples/bio.vnts) dùng cú pháp CVNSS4.0.
+
+~~~vnt
+haml chihj() {
+  dath ds = takj("Long Ngo về Bến Tre.");
+  in(nhans(ds, "PER\tLong Ngo\nLOC\tBến Tre"));
+}
+~~~
+
+Kết quả là **B-PER | I-PER | O | B-LOC | I-LOC | O**. Quy tắc này hỗ trợ tiền gán nhãn, cần người đọc kiểm tra các trường hợp tên trùng hoặc thay đổi nghĩa theo ngữ cảnh.
+
+Trên trình duyệt, mỗi ô nhận tối đa 64 KiB UTF-8. Kết quả tải xuống gồm toàn bộ dữ liệu hợp lệ. Màn hình hiển thị tối đa 20 dòng và dừng trước câu dài hơn 1.500 token. Công cụ vnt-bio trên PC nhận tối đa 1 MiB từ điển và 1 MiB mỗi dòng đầu vào. Cả hai dùng LF hoặc CRLF. Đầu vào UTF-8 có thể có BOM ở đầu tệp. Nếu vnt-bio báo lỗi sau khi ghi một phần, bỏ phần kết quả đó và chạy lại sau khi sửa dữ liệu.
+
+- JSONL có một đối tượng mỗi dòng, đánh số từ 1. Trường text giữ câu nguồn, tokens là mảng token NFC và labels là mảng BIO cùng chiều dài. Dòng rỗng tạo hai mảng rỗng.
+- CoNLL hai cột dùng tab giữa token và nhãn, dòng trống ngăn câu. Từ chối token chứa ký tự điều khiển ASCII. Dạng này không lưu khoảng trắng gốc.
+- Lệnh vntc batch vẫn ghi đầu ra chung của chương trình trong trường output. Dùng vnt-bio khi cần hai mảng riêng.
+
+## Kiểm tra FFI
+
+Lệnh sau yêu cầu trình biên dịch C++17 và header tương thích C++ khai báo các hàm C. Chỉ dùng header từ nguồn tin cậy.
+
+~~~sh
+node vntc.js ffi-check examples/ffi.vnts bindings/double.h
+~~~
+
+Trình biên dịch đối chiếu kiểu trả về và tham số double của từng khai báo ngoài qua static_assert. Bước này không liên kết hay chạy thư viện, không xác minh tệp nhị phân thực tế. Bộ kiểm ABI riêng trong tests/abi.cpp đối chiếu kích thước, căn hàng và vị trí trường trên PC 64 bit.
+
 ## Các đường thực thi
 
-- `check` và `ast` phân tích đệ quy, kiểm tra ngữ nghĩa và xuất JSON. `run` và trang web duyệt AST có giới hạn bước, không dùng eval. `batch` giữ từng dòng trong bộ nhớ. Tránh dòng quá dài. Đầu ra mẫu BIO có dấu phân cách phục vụ rà soát, chưa phải định dạng CoNLL chuẩn.
+- `check` và `ast` phân tích đệ quy, kiểm tra ngữ nghĩa và xuất JSON. `run` và trang web duyệt AST có giới hạn bước, không dùng eval. `batch` giữ từng dòng trong bộ nhớ. Tránh dòng quá dài. Đầu ra lệnh in có dấu phân cách để rà soát. Dùng vnt-bio --conll để xuất hai cột.
 - `emit` sinh C++17. `build` gọi MSVC hoặc GCC/Clang, xóa mã trung gian khi hoàn tất. `llvm` dùng Clang để xuất LLVM IR qua C++ cho chương trình thông thường. `--link` thêm đối tượng native. Tệp C++ sinh ra dùng include/vnt_std.hpp. Với `--model` cần cả src/kernel.cpp và vnt.h.
 - `mlir` sinh trực tiếp dialect LLVM của MLIR cho phép toán số hữu hạn, biến, vector, cộng, trừ, nhân và tích với trọng số tam phân hằng trong hàm chính. Chỉ dùng với giá trị trung gian hữu hạn, chưa có kiểm tra tràn ở backend này. Không hỗ trợ xử lý chuỗi hay nhánh ở đường MLIR. Ví dụ chạy trên Ubuntu với MLIR 18 và Clang.
 

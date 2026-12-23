@@ -1,0 +1,6 @@
+haml chihj() {
+  dath ds = takj(docr());
+  dath bang = "PER\tLong Ngo\nLOC\tBến Tre\nLOC\tHà Nội\nORG\tĐại học Quốc gia";
+  in(ds);
+  in(nhans(ds, bang));
+}

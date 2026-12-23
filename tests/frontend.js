@@ -29,3 +29,7 @@ for(const s of ['dath x=3; dath x=4;', 'in(nope);', 'in(ba(2));','in(tikj([2],[2
   assert.throws(()=>run('haml chihj(){'+s+'}'));
 assert.throws(()=>run(read('ffi')));
 console.log('CVNSS',test.tests,'· schema, grammar, interpreter OK');
+assert.equal(run(read('bio'),'Long Ngo về Bến Tre.').split('\n')[1],'B-PER | I-PER | O | B-LOC | I-LOC | O');
+assert.equal(run('haml chihj(){in(mas(takj("Huế"),"Huế"));}'),'1');
+assert.deepEqual(v.tagger('LOC Hà\nCITY Hà Nội')(v.tokens('Hà Nội, Hà')),['B-CITY','I-CITY','O','B-LOC']);
+for(const rules of ['','O Bến Tre', 'PER', 'PER Việt\nORG Việt']) assert.throws(()=>v.tagger(rules));

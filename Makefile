@@ -21,12 +21,16 @@ build/avx2.so: src/kernel.cpp include/vnt.h | build
 	$(CXX) $(FLAGS) -shared -DVNT_NO_AVX512 $< -o $@
 build/demo: bindings/demo.c build/libvnt.so
 	$(CC) -Iinclude $< $(RPATH) -lvnt -o $@
-check: all build/abi build/demo build/scalar.so build/avx2.so
+build/vnt-bio: src/bio.cpp include/vnt_std.hpp | build
+	$(CXX) $(FLAGS) $< -ldl -o $@
+check: all build/vnt-bio build/abi build/demo build/scalar.so build/avx2.so
 	node tests/frontend.js
+	python3 tests/bio_test.py
 	python3 tests/l1_test.py
 	python3 tests/kernel_test.py build/libvnt.so build/avx2.so build/scalar.so
 	build/abi
 	build/demo
+	node vntc.js ffi-check examples/ffi.vnts bindings/double.h
 	$(CC) -c bindings/double.c -o build/double.o
 	node vntc.js build examples/ffi.vnts --link build/double.o -o build/ffi
 	test "$$(build/ffi)" = "42"

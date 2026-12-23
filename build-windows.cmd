@@ -21,8 +21,10 @@ if /i "%VNT_CLANG%"=="1" set "CXX=clang-cl"
 build\abi.exe || exit /b 1
 cl /nologo /MT /Iinclude bindings\demo.c build\vnt.lib /Fe:build\demo.exe || exit /b 1
 build\demo.exe || exit /b 1
+%CXX% %FLAGS% src\bio.cpp /Fe:build\vnt-bio.exe || exit /b 1
+node vntc.js ffi-check examples\ffi.vnts bindings\double.h || exit /b 1
 node tests\frontend.js || exit /b 1
-for %%i in (nhan llm cpu giong tts) do (
+for %%i in (nhan llm cpu giong tts bio) do (
   node vntc.js build examples\%%i.vnts -o build\%%i.exe || exit /b 1
 )
 build\nhan.exe || exit /b 1

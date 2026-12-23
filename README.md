@@ -6,15 +6,34 @@ VNT do **Long Ngo** phát triển và phát hành theo [giấy phép MIT](LICENS
 
 [![VNT PC](https://github.com/Base27-CVNSS/VNT/actions/workflows/test.yml/badge.svg)](https://github.com/Base27-CVNSS/VNT/actions/workflows/test.yml)
 
-**Bản thử nghiệm 0.1.0.** Dùng cú pháp CVNSS4.0 để xử lý văn bản tiếng Việt và tính toán với trọng số −1, 0, +1 trên CPU. Mã nguồn là tệp UTF-8 `.vnts`. Tệp `.vnt` lưu dữ liệu mô hình theo VNT-SPEC-001.
+**Bản thử nghiệm 0.1.1.** Dùng cú pháp CVNSS4.0 để xử lý văn bản tiếng Việt và tính toán với trọng số −1, 0, +1 trên CPU. Mã nguồn là tệp UTF-8 `.vnts`. Tệp `.vnt` lưu dữ liệu mô hình theo VNT-SPEC-001.
 
-[Tải mã nguồn](https://github.com/Base27-CVNSS/VNT/archive/refs/heads/main.zip) · [Bản dựng Windows](https://github.com/Base27-CVNSS/VNT/actions/workflows/test.yml) · [Ngữ pháp](spec/language.md) · [Mức tương thích và số đo](spec/PROFILE.md) · [Đặc tả gốc](spec/VNT-SPEC-001.md)
+[Tải Windows x64](https://github.com/Base27-CVNSS/VNT/releases/download/v0.1.1/VNT-0.1.1-windows-x64.zip) · [SHA-256](https://github.com/Base27-CVNSS/VNT/releases/download/v0.1.1/SHA256SUMS.txt) · [Mã nguồn](https://github.com/Base27-CVNSS/VNT/archive/refs/heads/main.zip) · [Ngữ pháp](spec/language.md) · [Mức tương thích và số đo](spec/PROFILE.md) · [Đặc tả gốc](spec/VNT-SPEC-001.md)
 
 ## Thử ngay trên Windows
 
-Giải nén và mở **CHAY-VNT.cmd** hoặc **docs/index.html**. Chọn Gán nhãn, sửa câu và nhấn Ctrl+Enter. Trình soạn thảo, tra mã CVNSS4.0, xuất C++ và tính dung lượng đều chạy cục bộ, kể cả khi ngắt mạng. Các liên kết GitHub cần mạng.
+1. Tải gói Windows x64, giải nén rồi mở **CHAY-VNT.cmd** hoặc **docs/index.html**. Trình soạn thảo, tra mã CVNSS4.0 và công cụ dán nhãn chạy cục bộ. Không cần cài Node.js hoặc Python cho các bước này.
+2. Chọn [Gán nhãn](https://base27-cvnss.github.io/VNT/#bio). Nhập mỗi câu trên một dòng, sửa từ điển và kiểm tra từng cụm. Tải JSONL để giữ nguyên câu nguồn cùng mảng token và nhãn, hoặc CoNLL hai cột để rà soát. Nút **Tải mã VNT** tạo chương trình chứa từ điển của bạn, đọc một câu qua hàm đọc dữ liệu.
+3. Để xử lý tệp lớn, mở Command Prompt ở thư mục đã giải nén. Thay tệp ví dụ bằng dữ liệu UTF-8 của bạn. Chọn tên đầu ra mới vì dấu chuyển hướng ghi đè nội dung nếu tệp đã tồn tại.
 
-Để chạy EXE có sẵn, vào lần chạy thành công trong GitHub Actions, tải **VNT-windows-x64** ở mục Artifacts, giải nén và chạy `build\nhan.exe` trong Command Prompt. Gói gồm thư viện, ví dụ, mã nguồn và trang thực hành. Có thể cần đăng nhập GitHub để tải artifact. Các EXE mẫu dùng runtime C++ liên kết tĩnh. Bản thử nghiệm chưa ký mã.
+~~~bat
+build\vnt-bio.exe examples\nhan.tsv < examples\corpus.txt > ket-qua.jsonl
+build\vnt-bio.exe examples\nhan.tsv --conll < examples\corpus.txt > ket-qua.conll
+~~~
+
+Từ điển [nhan.tsv](examples/nhan.tsv) có một nhãn và một cụm từ trên mỗi dòng. Chương trình nạp từ điển một lần và xử lý lần lượt từng câu. Ví dụ đầu tiên tạo bản ghi sau.
+
+~~~json
+{"line":1,"text":"Tôi ở Bến Tre.","tokens":["Tôi","ở","Bến","Tre","."],"labels":["O","O","B-LOC","I-LOC","O"]}
+~~~
+
+Các EXE mẫu dùng runtime C++ liên kết tĩnh. Bản thử nghiệm chưa ký số. Để đối chiếu với tệp SHA256SUMS.txt, chạy PowerShell trước khi giải nén.
+
+~~~powershell
+Get-FileHash .\VNT-0.1.1-windows-x64.zip -Algorithm SHA256
+~~~
+
+## Chương trình VNT đầu tiên
 
 ```vnt
 haml chihj() {
@@ -48,6 +67,7 @@ Cài Visual Studio Build Tools với Desktop development with C++ và Windows SD
 
 ```bat
 build-windows.cmd
+vntc ffi-check examples\ffi.vnts bindings\double.h
 vntc build examples\nhan.vnts -o build\dia-danh.exe
 build\dia-danh.exe
 ```
@@ -72,7 +92,7 @@ Kết quả hai cột là **3 và −2**. Ví dụ `nhany(x)` nhúng tối đa 2
 
 | Công việc | Điểm bắt đầu | Đầu ra |
 |---|---|---|
-| Dán nhãn | [batch.vnts](examples/batch.vnts) | Một bản ghi JSONL mỗi dòng, với văn bản gốc và kết quả BIO |
+| Dán nhãn | [bio.vnts](examples/bio.vnts) và [nhan.tsv](examples/nhan.tsv) | Gán nhãn BIO theo từ điển với JSONL và CoNLL qua vnt-bio |
 | Tách từ, chuẩn hóa | [llm.vnts](examples/llm.vnts) | Cụm từ, ID theo từ vựng và prompt |
 | Trọng số tam phân | [cpu.vnts](examples/cpu.vnts), [model.vnts](examples/model.vnts) | Điểm số và phép nhân ma trận |
 | Chép lời, đọc văn bản | [giong.vnts](examples/giong.vnts), [tts.vnts](examples/tts.vnts) | Tỷ lệ lỗi theo token và văn bản dùng cho TTS |

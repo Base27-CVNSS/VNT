@@ -1,4 +1,5 @@
 """Check the pages exactly as opened from an unpacked, offline VNT kit."""
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -24,5 +25,29 @@ with sync_playwright() as app:
                     ['fontFamily', 'fontSize', 'lineHeight', 'fontVariantLigatures', 'letterSpacing']
                     .every(key => a[key] === b[key]);
             }"""), (file, width)
+        assert page.locator('#preview mark').count() == 4
+        page.locator('#corpus').fill("Long Ngo đến Bến Tre.\nBến")
+        page.locator('#rules').fill("PER Long Ngo\nLOC Bến\nCITY Bến Tre")
+        assert page.locator('#preview mark b').all_text_contents() == ['PER','CITY','LOC']
+        for name in ['jsonl','conll','vnts']:
+            with page.expect_download() as download:
+                page.locator('#'+name).click()
+            item = download.value
+            assert item.suggested_filename == "nhan."+name
+            data = item.path().read_text(encoding='utf8')
+            if name == 'jsonl':
+                rows = [json.loads(row) for row in data.splitlines()]
+                assert rows[0]['labels'] == ['B-PER','I-PER','O','B-CITY','I-CITY','O']
+                assert rows[1]['labels'] == ['B-LOC']
+            elif name == 'conll':
+                assert 'Bến\tB-CITY\nTre\tI-CITY' in data
+            else:
+                page.locator('#code').fill(data)
+                page.locator('#input').fill('Long Ngo')
+                page.locator('#run').click()
+                assert 'B-PER | I-PER' in page.locator('#result').inner_text()
+        page.locator('#rules').fill("LOC Bến Tre\nOTHER Bến Tre")
+        assert page.locator('#jsonl').is_disabled()
+        assert 'hai nhãn' in page.locator('#count').inner_text()
         page.close()
     browser.close()

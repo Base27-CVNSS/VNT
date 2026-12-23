@@ -22,6 +22,9 @@ jobs:
           build/env/bin/python -m pip install playwright==1.55.0
           build/env/bin/python tests/typography.py
   windows:
+    outputs:
+      package_id: ${{ steps.package.outputs.artifact-id }}
+      digest: ${{ steps.package.outputs.artifact-digest }}
     runs-on: windows-latest
     env:
       PYTHONUTF8: '1'
@@ -37,11 +40,12 @@ jobs:
       - name: Check local speech engines
         shell: powershell
         run: .\tools\speech.ps1 -Mode list
-      - run: |
-          python tests/l1_test.py
-          python tests/kernel_test.py build/vnt.dll
-          python tools/vnt-quantize.py --help
+      - run: python tests/l1_test.py
+      - run: python tests/kernel_test.py build/vnt.dll
+      - run: python tools/vnt-quantize.py --help
+      - run: python tests/bio_test.py
       - uses: actions/upload-artifact@v4
+        id: package
         with:
           name: VNT-windows-x64
           path: |
@@ -66,6 +70,7 @@ jobs:
             index.html
             LICENSE
             README.md
+            Makefile
   mojo:
     runs-on: ubuntu-latest
     steps:
@@ -91,3 +96,57 @@ jobs:
           mlir-translate-18 --mlir-to-llvmir linear.mlir -o linear.ll
           clang linear.ll src/print.c -o linear
           test "$(./linear)" = "4"
+  onnx:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run all three CPU custom operators against ORT API 20
+        run: |
+          sdk=onnxruntime-linux-x64-1.20.1
+          curl --retry 3 -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v1.20.1/$sdk.tgz" -o "$RUNNER_TEMP/ort.tgz"
+          tar -xzf "$RUNNER_TEMP/ort.tgz" -C "$RUNNER_TEMP"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/$sdk/lib"
+          make ort ORT_INCLUDE="$RUNNER_TEMP/$sdk/include" ORT_LIB="-L$LD_LIBRARY_PATH -lonnxruntime"
+  release:
+    needs: [linux, windows, mojo, mlir, onnx]
+    if: >-
+      github.event_name == 'push' && github.repository == 'Base27-CVNSS/VNT' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'release: v0.1.1'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the exact tested Windows archive and its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ needs.windows.outputs.package_id }}
+          DIGEST: ${{ needs.windows.outputs.digest }}
+        run: |
+          set -euo pipefail
+          zip=VNT-0.1.1-windows-x64.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "$zip"
+          echo "${DIGEST#sha256:}  $zip" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq "$zip"
+          for path in CHAY-VNT.cmd docs/index.html docs/fonts/JetBrainsMono.woff2 examples/nhan.tsv build/vnt-bio.exe build/vnt.dll build/nhan.exe build/model.exe LICENSE; do
+            unzip -Z1 "$zip" "$path" > /dev/null
+          done
+          gh release create v0.1.1 "$zip" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'VNT 0.1.1 · Windows x64' \
+            --notes 'Long Ngo · MIT. Tải VNT-0.1.1-windows-x64.zip, giải nén và mở CHAY-VNT.cmd hoặc docs/index.html. Bản thử nghiệm chưa ký số. Gồm trình soạn thảo ngoại tuyến, bộ gán nhãn BIO theo từ điển, xuất JSONL/CoNLL, DLL và ví dụ. Không kèm mô hình ngôn ngữ hay giọng nói đã huấn luyện.'
+      - name: Verify the public files without credentials
+        run: |
+          set -euo pipefail
+          mkdir verify && cd verify
+          for file in SHA256SUMS.txt VNT-0.1.1-windows-x64.zip; do
+            curl -fsSL --retry 4 --retry-all-errors "https://github.com/Base27-CVNSS/VNT/releases/download/v0.1.1/$file" -o "$file"
+          done
+          sha256sum -c SHA256SUMS.txt
+      - name: Compare GitHub Pages with the Windows editor
+        run: |
+          set -euo pipefail
+          for path in index.html docs/index.html docs/app.js docs/compiler.js docs/style.css docs/fonts/{BeVietnamPro-Regular,BeVietnamPro-SemiBold,BeVietnamPro-Bold,Newsreader-Italic,JetBrainsMono}.woff2; do
+            curl -fsSL --retry 3 --retry-all-errors "https://base27-cvnss.github.io/VNT/$path?build=$GITHUB_SHA" -o served
+            unzip -p VNT-0.1.1-windows-x64.zip "$path" | cmp - served
+            echo "Matched $path"
+          done

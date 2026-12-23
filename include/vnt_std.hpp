@@ -210,6 +210,61 @@ inline Tokens tokenize(Text text,Text phrases="") {
     }
     return out;
 }
+// One edge per token prefix. Terminals hold the label for the longest match.
+class Tagger {
+    struct Node {
+        std::unordered_map<std::string, size_t> children;
+        std::string label;
+    };
+    std::vector<Node> nodes{1};
+public:
+    explicit Tagger(Text rules) {
+        if(rules.size()>1048576) throw std::length_error("Từ điển vượt 1 MiB");
+        size_t pos=rules.compare(0,3,"\xef\xbb\xbf")==0?3:0, row=0;
+        while(pos<rules.size()) {
+            auto end=rules.find('\n',pos);
+            auto line=rules.substr(pos,end-pos); ++row;
+            pos=end==std::string::npos?rules.size():end+1;
+            if(!line.empty()&&line.back()=='\r') line.pop_back();
+            if(line.find_first_not_of(" \t")==std::string::npos) continue;
+            auto sep=line.find_first_of(" \t");
+            auto code=line.substr(0,sep);
+            auto phrase=sep==std::string::npos?Tokens{}:tokenize(line.substr(sep+1));
+            auto where="Từ điển dòng "+std::to_string(row)+" · ";
+            if(code.empty()||code.size()>32||code=="O"||code[0]<'A'||code[0]>'Z'||
+               code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=std::string::npos||
+               phrase.empty()||phrase.size()>32)
+                throw std::invalid_argument(where+"cần mã nhãn và cụm từ có 1–32 token");
+            size_t id=0;
+            for(const auto& word:phrase) {
+                auto result=nodes[id].children.emplace(word,nodes.size());
+                id=result.first->second;
+                if(result.second) nodes.emplace_back();
+            }
+            if(!nodes[id].label.empty()&&nodes[id].label!=code)
+                throw std::invalid_argument(where+"cụm từ có hai nhãn khác nhau");
+            nodes[id].label=code;
+        }
+        if(nodes.size()==1) throw std::invalid_argument("Từ điển trống");
+    }
+    Tokens operator()(const Tokens& words) const {
+        Tokens labels(words.size(),"O");
+        for(size_t i=0;i<words.size();) {
+            size_t node=0,end=i+1,best=0;
+            for(size_t j=i;j<words.size();j++) {
+                const auto& children=nodes[node].children;
+                auto it=children.find(words[j]);
+                if(it==children.end()) break;
+                node=it->second;
+                if(!nodes[node].label.empty()) {best=node; end=j+1;}
+            }
+            if(best) for(size_t j=i;j<end;j++) labels[j]=(j==i?"B-":"I-")+nodes[best].label;
+            i=end;
+        }
+        return labels;
+    }
+};
+inline Tokens label(const Tokens& words,Text rules) { return Tagger(rules)(words); }
 inline Tokens label(const Tokens& a,Text text,Text tag) {
     auto b=tokenize(text); Tokens out(a.size(),"O");
     for(size_t i=0;!b.empty()&&i+b.size()<=a.size();) {
@@ -231,7 +286,7 @@ inline Vector ids(const Tokens& a) {
 }
 inline Vector ids(const Tokens& a,Text vocab) {
     std::unordered_map<std::string,unsigned> table;
-    unsigned i=1; for(auto& w:split(vocab)) table[w]=i++;
+    unsigned i=1; for(auto& w:split(norm(vocab))) table[w]=i++;
     Vector out;
     for(auto& s:a) out.push_back(table.count(s)?table.at(s):0);
     return out;

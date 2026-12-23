@@ -21,7 +21,7 @@ const primitives = new Set(('Ternary text number bool f16 f32 f64 string u8 u16 
   'FP16 OpSchema PrepackedBuffer MaskBitSlice Tokens Vector').split(' '));
 const signatures = {
   linear:[['Vector']], tokenize:[['text'],['text','text']], join:[['Tokens','text']], len:[['Tokens'],['Vector'],['text']],
-  label:[['Tokens','text','text']], ids:[['Tokens'],['Tokens','text']], norm:[['text']], lower:[['text']],
+  label:[['Tokens','text','text'],['Tokens','text']], ids:[['Tokens'],['Tokens','text']], norm:[['text']], lower:[['text']],
   wer:[['Tokens','Tokens']], dot:[['Vector','Vector']], trit:[['number']], input:[[]],
   contains:[['text','text']], speech:[['text']], prompt:[['text','text']], cvss:[['text']]
 };
@@ -317,7 +317,43 @@ const tokens = (s,d='')=>{
   }
   return out;
 };
+// Compile once per document. A trie keeps matching independent of dictionary size.
+function tagger(rules) {
+  if(new TextEncoder().encode(rules).length>1048576) throw Error('Từ điển vượt 1 MiB');
+  const root=new Map();
+  for(const [row,line] of rules.replace(/^\uFEFF/,'').split('\n').entries()) {
+    if(/^[ \t]*\r?$/.test(line)) continue;
+    const entry=/^([A-Z][A-Z0-9_-]{0,31})[ \t]+(.+)$/u.exec(line.replace(/\r$/,''));
+    const phrase=entry?tokens(entry[2]):[];
+    const where='Từ điển dòng '+(row+1)+' · ';
+    if(!phrase.length||phrase.length>32||entry[1]==='O')
+      throw Error(where+'cần mã nhãn và cụm từ có 1–32 token');
+    let node=root;
+    for(const word of phrase) {
+      if(!node.has(word)) node.set(word,new Map());
+      node=node.get(word);
+    }
+    if(node.label&&node.label!==entry[1]) throw Error(where+'cụm từ có hai nhãn khác nhau');
+    node.label=entry[1];
+  }
+  if(!root.size) throw Error('Từ điển trống');
+  return words=>{
+    const labels=Array(words.length).fill('O');
+    for(let i=0;i<words.length;) {
+      let node=root, end=i+1, label;
+      for(let j=i;j<words.length;j++) {
+        node=node.get(words[j]);
+        if(!node) break;
+        if(node.label) {end=j+1;label=node.label;}
+      }
+      if(label) for(let j=i;j<end;j++) labels[j]=(j===i?'B-':'I-')+label;
+      i=end;
+    }
+    return labels;
+  };
+}
 function bio(a,text,tag) {
+  if(tag===undefined) return tagger(text)(a);
   const b=tokens(text), out=a.map(()=> 'O');
   for(let i=0;b.length&&i+b.length<=a.length;) {
     if(b.every((v,j)=>a[i+j]===v)) {
@@ -342,7 +378,7 @@ function wer(a,b) {
 }
 function ids(a,vocab) {
   if(vocab!==undefined) {
-    const table=new Map(vocab.split('|').map((v,i)=>[v,i+1]));
+    const table=new Map(vocab.normalize('NFC').split('|').map((v,i)=>[v,i+1]));
     return a.map(w=>table.get(w)||0);
   }
   const utf=new TextEncoder();
@@ -390,7 +426,7 @@ function run(defs,input='') {
     case 'builtin': {
       const a=e.args.map(t=>ev(t,env));
       if(e.key==='join'&&a[0].length*a[1].length>memory) throw Error('Chuỗi quá dài');
-      if(e.key==='label'&&a[0].length*(a[1].length+a[2].length)>1e7) throw Error('Vượt giới hạn gán nhãn');
+      if(e.key==='label'&&a.length===3&&a[0].length*(a[1].length+a[2].length)>1e7) throw Error('Vượt giới hạn gán nhãn');
       x=e.key==='input'?input:builtin[e.key](...a); break;
     }
     case 'bin': {
@@ -485,5 +521,5 @@ function cpp(defs,model='') {
   }
   return out;
 }
-return {words,codes,lex,parse,run,cpp,tokens,ids,version:'0.1.0'};
+return {words,codes,lex,parse,run,cpp,tokens,ids,tagger,version:'0.1.1'};
 });

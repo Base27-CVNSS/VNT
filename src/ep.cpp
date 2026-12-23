@@ -91,7 +91,7 @@ VntStatus run(VntEp* e,void* ctx,const VntTensorView* x,uint32_t nx,VntTensorVie
 }
 VntStatus info(VntEp* e,const char** out) {
     if(!e||!out) return VNT_ERR_INVALID_ARG;
-    *out=R"({"name":"VNT CPU","abi":1,"version":"0.1.0"})";
+    *out=R"({"name":"VNT CPU","abi":1,"version":"0.1.1"})";
     return VNT_OK;
 }
 const VntEpApi api={version,init,release<VntEpFactory>,create,release<VntEp>,cap,compile,run,
